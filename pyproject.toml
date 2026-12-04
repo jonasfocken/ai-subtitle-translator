@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-subtitle-translator"
+version = "1.0.0"
+description = "Translates subtitle with AI"
+requires-python = ">=3.12"
+dependencies = [
+    "ollama"
+]
+
+[project.scripts]
+ai-subtitle-translator = "ai_subtitle_translator.__main__:main"
