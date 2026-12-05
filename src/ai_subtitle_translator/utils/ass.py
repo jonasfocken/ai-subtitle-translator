@@ -20,7 +20,7 @@ def default_head(width: int = 1920, height: int = 1080) -> list[str]:
     ]
 
 
-def _load(path: str) -> tuple[list[str], list[Subtitleline]]:
+def _load(path: str, replace_list: list[tuple[str, str]] | None = None) -> tuple[list[str], list[Subtitleline]]:
     head = []
     lines = []
     with open(path, "r", encoding="utf-8-sig") as f:
@@ -36,6 +36,11 @@ def _load(path: str) -> tuple[list[str], list[Subtitleline]]:
             tmp[-1] = re.sub(r"\{.*?\}", "", tmp[-1].strip()).replace("\\n", "").replace("\\h", " ")
             tmp[-1] = re.sub(r"[ ]*\\N[ ]*", r"\\N", tmp[-1].strip())
             tmp[-1] = re.sub(r"[ ][ ]+", " ", tmp[-1].strip())
+
+            if replace_list:
+                for pattern, repl in replace_list:
+                    tmp[-1] = re.sub(pattern, repl, tmp[-1])
+
             if tmp[-1].strip().replace("\\N", "") == "":
                 continue
             lines.append(Subtitleline(tmp[1], tmp[2], tmp[3], tmp[4], tmp[-1]))
@@ -52,8 +57,8 @@ def save(path: str, head: list[str], lines: list[Subtitleline]):
             f.write(line.to_string())
 
 
-def load_subs(path: str, filter_map: dict[str, list[str]] | None = None, style_map: dict[str, str] | None = None, merge: bool = True) -> tuple[list[str], list[Subtitleline]]:
-    head, rawlines = _load(path)
+def load_subs(path: str, filter_map: dict[str, list[str]] | None = None, style_map: dict[str, str] | None = None, replace_list: list[tuple[str, str]] | None = None, merge: bool = True) -> tuple[list[str], list[Subtitleline]]:
+    head, rawlines = _load(path, replace_list)
 
     if filter_map is None:
         filter_map = {}

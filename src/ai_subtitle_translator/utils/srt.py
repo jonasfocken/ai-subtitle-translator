@@ -6,7 +6,7 @@ import re
 TIME_PATTERN = re.compile(r"(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})[,.](\d{3})")
 
 
-def _load(path: str) -> tuple[list[str], list[Subtitleline]]:
+def _load(path: str, replace_list: list[tuple[str, str]] | None = None) -> tuple[list[str], list[Subtitleline]]:
     lines = []
     with open(path, "r", encoding="utf-8-sig") as f:
         content = f.read()
@@ -28,6 +28,11 @@ def _load(path: str) -> tuple[list[str], list[Subtitleline]]:
                 text = re.sub(r"\{.*?\}", "", text.strip())
                 text = re.sub(r"[ ]*\\N[ ]*", r"\\N", text.strip())
                 text = re.sub(r"[ ][ ]+", " ", text.strip())
+
+                if replace_list:
+                    for pattern, repl in replace_list:
+                        text = re.sub(pattern, repl, text)
+
                 if text.strip().replace("\\N", "") == "":
                     break
                 
@@ -45,8 +50,8 @@ def _load(path: str) -> tuple[list[str], list[Subtitleline]]:
     return default_head(), lines
 
 
-def load_subs(path: str, merge: bool = True) -> tuple[list[str], list[Subtitleline]]:
-    head, rawlines = _load(path)
+def load_subs(path: str, replace_list: list[tuple[str, str]] | None = None, merge: bool = True) -> tuple[list[str], list[Subtitleline]]:
+    head, rawlines = _load(path, replace_list)
         
     # MERGE
     if not merge:

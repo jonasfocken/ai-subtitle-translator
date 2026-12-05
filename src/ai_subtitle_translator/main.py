@@ -11,7 +11,7 @@ class Subtitle_Translator():
         self.batch_size = batch_size
 
 
-    def translate_sub(self, in_path: str, out_path: str, filter_map: dict[str, list[str]] | None = None, style_map: dict[str, str] | None = None, merge: bool = False, head: list[str] | None = None):
+    def translate_sub(self, in_path: str, out_path: str, filter_map: dict[str, list[str]] | None = None, style_map: dict[str, str] | None = None, replace_list: list[tuple[str, str]] | None = None, merge: bool = False, head: list[str] | None = None):
         if not os.path.exists(in_path):
             return False
 
@@ -28,9 +28,9 @@ class Subtitle_Translator():
             head = []
 
         if in_path.endswith(".ass"):
-            raw_head, lines = ass.load_subs(in_path, filter_map, style_map, merge)
+            raw_head, lines = ass.load_subs(in_path, filter_map, style_map, replace_list, merge)
         elif in_path.endswith(".srt"):
-            raw_head, lines = srt.load_subs(in_path, merge)
+            raw_head, lines = srt.load_subs(in_path, replace_list, merge)
         else:
             return False
         
